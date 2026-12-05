@@ -551,4 +551,4 @@ export default function ReportCard({ players, currentUserId, groups, activeGroup
       )}
     </div>
   )
-}s
+}

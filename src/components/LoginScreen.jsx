@@ -1,10 +1,10 @@
-// src/components/LoginScreen.jsx — v4
+// src/components/LoginScreen.jsx — v5 (demo account)
 // Prominent new account CTA, animated logo, clean layout
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 
 export default function LoginScreen({ onRegister }) {
-  const { login } = useAuth()
+  const { login, demoLogin } = useAuth()
   const [identifier, setIdentifier] = useState('')
   const [pin, setPin]               = useState('')
   const [error, setError]           = useState('')
@@ -28,6 +28,13 @@ export default function LoginScreen({ onRegister }) {
     if (pin.length !== 4)   { setError('Enter your 4-digit PIN'); return }
     setLoading(true); setError('')
     const result = await login(identifier, pin)
+    setLoading(false)
+    if (!result.success) setError(result.message)
+  }
+
+  async function handleDemo() {
+    setLoading(true); setError('')
+    const result = await demoLogin()
     setLoading(false)
     if (!result.success) setError(result.message)
   }
@@ -108,6 +115,13 @@ export default function LoginScreen({ onRegister }) {
           🏸 CREATE YOUR ACCOUNT
         </button>
         <div style={{ textAlign:'center', marginTop:8, fontSize:11, color:'#334155' }}>Free · Join your court · Start tracking</div>
+
+        {/* Demo account */}
+        <button onClick={handleDemo} disabled={loading}
+          style={{ width:'100%', marginTop:18, background:'rgba(56,189,248,0.08)', border:'1.5px dashed #38bdf8', color:'#38bdf8', borderRadius:50, padding:'12px', fontFamily:"'Bebas Neue',sans-serif", fontSize:16, letterSpacing:3, cursor:'pointer', opacity:loading?0.6:1 }}>
+          👀 TRY DEMO ACCOUNT
+        </button>
+        <div style={{ textAlign:'center', marginTop:6, fontSize:11, color:'#334155' }}>No login needed · Explore with live sample data</div>
       </div>
     </div>
   )
