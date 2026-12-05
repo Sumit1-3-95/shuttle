@@ -1,4 +1,4 @@
-// src/context/AuthContext.jsx — v4
+// src/context/AuthContext.jsx — v5 (adds demoLogin)
 // Login by phone number OR username, + PIN
 import { createContext, useContext, useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
@@ -61,13 +61,31 @@ export function AuthProvider({ children }) {
     return { success: true }
   }
 
+  // Demo login: Sumit's data, but NO admin rights, no PIN needed
+  async function demoLogin() {
+    const { data: player } = await supabase
+      .from('players').select('*').eq('username', 'sumit').single()
+    if (!player) return { success: false, message: 'Demo unavailable' }
+    const user = {
+      id:          player.id,
+      username:    player.username,
+      displayName: player.display_name,
+      role:        'player',   // admin downgraded
+      isAdmin:     false,
+      isDemo:      true,
+    }
+    setCurrentUser(user)
+    localStorage.setItem('shuttle_user', JSON.stringify(user))
+    return { success: true }
+  }
+
   function logout() {
     setCurrentUser(null)
     localStorage.removeItem('shuttle_user')
   }
 
   return (
-    <AuthContext.Provider value={{ currentUser, loading, login, logout }}>
+    <AuthContext.Provider value={{ currentUser, loading, login, demoLogin, logout }}>
       {children}
     </AuthContext.Provider>
   )
